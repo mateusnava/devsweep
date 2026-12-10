@@ -84,7 +84,7 @@ export function start({ open = true } = {}) {
   server.listen(0, '127.0.0.1', () => {
     port = server.address().port;
     const url = `http://127.0.0.1:${port}/`;
-    console.log(`Cleaner UI: ${url}\nPress Ctrl+C to quit.`);
+    console.log(`Devsweep UI: ${url}\nPress Ctrl+C to quit.`);
     if (open) openWindow(url);
   });
 }

@@ -1,11 +1,11 @@
-# Cleaner
+# Devsweep
 
-Free up disk space on a developer's Mac. Cleaner finds package manager caches,
+Free up disk space on a developer's Mac. Devsweep finds package manager caches,
 build products, unused `node_modules`, old git worktrees and Docker leftovers,
 shows how much each one takes, and removes only what you pick.
 
-- **Safe by default.** Running `cleaner` with no arguments only measures. Nothing
-  is deleted until you run `cleaner run` or press **Clean selected**.
+- **Safe by default.** Running `devsweep` with no arguments only measures. Nothing
+  is deleted until you run `devsweep run` or press **Clean selected**.
 - **Every task has a risk level.** Caches are marked *Safe*. Anything that is not
   just a cache is marked *Caution* or *Can lose data* and is never selected by
   default.
@@ -13,7 +13,7 @@ shows how much each one takes, and removes only what you pick.
 - **CLI and app window.** Use it in the terminal or in a small local web UI.
 
 > [!WARNING]
-> Cleaner deletes files. Read what each task does before you run it, and keep
+> Devsweep deletes files. Read what each task does before you run it, and keep
 > backups of anything you cannot afford to lose. This software is provided
 > "as is", without warranty of any kind (see [LICENSE](LICENSE)).
 
@@ -25,30 +25,30 @@ shows how much each one takes, and removes only what you pick.
 Optional: each task skips itself when its tool is not installed.
 
 - [Homebrew](https://brew.sh), [pnpm](https://pnpm.io), Xcode command line tools
-- Docker, or [OrbStack](https://orbstack.dev) (Cleaner can start and stop it for you)
+- Docker, or [OrbStack](https://orbstack.dev) (Devsweep can start and stop it for you)
 - Google Chrome, to open the UI as an app window (otherwise your default
   browser is used)
 
 ## Install
 
 ```sh
-git clone https://github.com/<your-user>/cleaner.git
-cd cleaner
-npm link        # adds the `cleaner` command to your PATH
+git clone https://github.com/mateusnava/devsweep.git
+cd devsweep
+npm link        # adds the `devsweep` command to your PATH
 ```
 
-You can also run it without linking: `node cleaner` from the project folder.
+You can also run it without linking: `node devsweep` from the project folder.
 
-To uninstall, run `npm unlink -g cleaner` and delete the folder.
+To uninstall, run `npm unlink -g devsweep` and delete the folder.
 
 ## Usage
 
 ```sh
-cleaner                # report: show what can be freed, change nothing
-cleaner run            # ask y/n for each task, then clean
-cleaner run --yes      # clean the default (safe) tasks without asking
-cleaner run --yes --all  # clean every task without asking, risky ones included
-cleaner ui             # open the app window
+devsweep                  # report: show what can be freed, change nothing
+devsweep run              # ask y/n for each task, then clean
+devsweep run --yes        # clean the default (safe) tasks without asking
+devsweep run --yes --all  # clean every task without asking, risky ones included
+devsweep ui               # open the app window
 ```
 
 Example report:
@@ -59,17 +59,17 @@ npm cache                                              812 MB
 pnpm store                                             1.1 GB
 Xcode DerivedData                                      9.4 GB
 ...
-Estimated reclaimable: 18.6 GB. Run "cleaner run" to clean.
+Estimated reclaimable: 18.6 GB. Run "devsweep run" to clean.
 ```
 
 > [!CAUTION]
 > `--all` includes **Unused Docker volumes**, which can hold database data that
-> cannot be recovered. Prefer the interactive `cleaner run` or the UI when you
+> cannot be recovered. Prefer the interactive `devsweep run` or the UI when you
 > want more than the default tasks.
 
 ### App window
 
-`cleaner ui` starts a local server and opens a window where you can:
+`devsweep ui` starts a local server and opens a window where you can:
 
 - see free disk space,
 - check or uncheck each task and see the total you will free,
@@ -103,7 +103,7 @@ install or build.
 
 ### How "unused project dependencies" is decided
 
-Cleaner looks for `node_modules` and `Pods` folders up to 5 levels deep in
+Devsweep looks for `node_modules` and `Pods` folders up to 5 levels deep in
 `PROJECTS_DIR`. A project counts as unused when, in the last `STALE_DAYS` days:
 
 - its `package.json`, `Podfile` and lock files were not changed, and
@@ -114,7 +114,7 @@ Run `npm install`, `pnpm install`, `pod install` (or similar) to get them back.
 
 ### How "git worktrees" is decided
 
-Cleaner checks every git repository in `PROJECTS_DIR` and removes an extra
+Devsweep checks every git repository in `PROJECTS_DIR` and removes an extra
 worktree only when all of these are true:
 
 - it is not locked and its folder still exists,
@@ -129,8 +129,8 @@ worktree entries are pruned afterwards. Branches and commits are kept.
 ### Docker
 
 The Docker tasks need a running Docker engine. If it is stopped and OrbStack is
-installed, the UI offers **Start & measure**, and `cleaner run` starts OrbStack
-on its own. Cleaner stops OrbStack again when it is done, but only if Cleaner
+installed, the UI offers **Start & measure**, and `devsweep run` starts OrbStack
+on its own. Devsweep stops OrbStack again when it is done, but only if Devsweep
 started it.
 
 ## Configuration
@@ -141,13 +141,13 @@ started it.
 | `STALE_DAYS` | `60` | Days without changes before a project counts as unused |
 
 ```sh
-PROJECTS_DIR=~/code STALE_DAYS=90 cleaner
+PROJECTS_DIR=~/code STALE_DAYS=90 devsweep
 ```
 
 ## How it works
 
 ```text
-cleaner        CLI entry point (report, run, ui)
+devsweep       CLI entry point (report, run, ui)
 tasks.mjs      the cleanup tasks: each one has scan() and run()
 server.mjs     local HTTP server for the UI
 ui/index.html  the app window (plain HTML, CSS and JS)
@@ -186,7 +186,7 @@ Issues and pull requests are welcome. Please:
 - keep it dependency-free,
 - keep new tasks conservative: if a task can delete something that cannot be
   downloaded or rebuilt, mark it `caution` or `danger` and set `defaultOn: false`,
-- test with `cleaner` (report only) before running a new task for real.
+- test with `devsweep` (report only) before running a new task for real.
 
 ## License
 

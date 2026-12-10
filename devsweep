@@ -32,7 +32,7 @@ if (cmd === 'ui') {
   rl?.close();
 
   if (cmd === 'report') {
-    console.log(`\nEstimated reclaimable: ${fmt(total)}. Run "cleaner run" to clean.`);
+    console.log(`\nEstimated reclaimable: ${fmt(total)}. Run "devsweep run" to clean.`);
   } else {
     await runTasks(chosen, {
       onEvent: (e) => {
@@ -44,10 +44,10 @@ if (cmd === 'ui') {
     console.log(`\nFreed: ${fmt(Math.max(0, (await diskInfo()).free - before))}`);
   }
 } else {
-  console.log(`cleaner            show what can be freed (changes nothing)
-cleaner run        ask y/n per task, then clean
-cleaner run --yes  clean the default tasks without asking (add --all for every task)
-cleaner ui         open the app window
+  console.log(`devsweep            show what can be freed (changes nothing)
+devsweep run        ask y/n per task, then clean
+devsweep run --yes  clean the default tasks without asking (add --all for every task)
+devsweep ui         open the app window
 
 Env: STALE_DAYS (default 60), PROJECTS_DIR (default ~/Projects)`);
 }

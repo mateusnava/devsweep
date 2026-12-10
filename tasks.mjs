@@ -183,7 +183,7 @@ async function dockerUp(log) {
   return false;
 }
 
-/** Stops OrbStack only if Cleaner started it. */
+/** Stops OrbStack only if Devsweep started it. */
 export async function cleanup() {
   if (!startedOrb) return;
   startedOrb = false;

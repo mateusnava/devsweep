@@ -1,12 +1,12 @@
 # AGENTS.md
 
-Guidance for AI coding agents and contributors working on Cleaner, a macOS CLI
+Guidance for AI coding agents and contributors working on Devsweep, a macOS CLI
 and local web UI that frees disk space on a developer's Mac.
 
 ## Project layout
 
 ```text
-cleaner        CLI entry point (report, run, ui)
+devsweep       CLI entry point (report, run, ui)
 tasks.mjs      the cleanup tasks: each one has scan() and run()
 server.mjs     local HTTP server for the UI
 ui/index.html  the app window (plain HTML, CSS and JS)
@@ -18,7 +18,7 @@ ui/index.html  the app window (plain HTML, CSS and JS)
 
 - Never delete anything during a scan. `scan()` only measures. Deleting happens
   only in `run()`.
-- `cleaner` with no arguments must stay read-only.
+- `devsweep` with no arguments must stay read-only.
 - A task that can remove something that cannot be downloaded or rebuilt must
   have `risk: 'caution'` or `risk: 'danger'` and `defaultOn: false`.
 - Only caches and build products may be `risk: 'safe'` with `defaultOn: true`.
@@ -29,7 +29,7 @@ ui/index.html  the app window (plain HTML, CSS and JS)
   no changes, no ignored `.env` files, commit on a branch.
 - In `run()`, check the targets again before deleting. Do not trust paths sent
   by the UI without validating them against a fresh scan.
-- Stop only what Cleaner started (for example OrbStack, see `cleanup()`).
+- Stop only what Devsweep started (for example OrbStack, see `cleanup()`).
 
 ### Code
 
@@ -58,13 +58,13 @@ ui/index.html  the app window (plain HTML, CSS and JS)
    `description`, `risk`, `defaultOn`, `scan` and `run`. For a plain cache
    folder, use `dirTask(id, name, description, [paths])`.
 2. Add a row to the "What it cleans" table in `README.md`.
-3. Test with `./cleaner` (report only) before running it for real.
+3. Test with `./devsweep` (report only) before running it for real.
 
 ## Testing changes
 
-- `./cleaner` to check the report.
-- `./cleaner run` and answer `y` only for the task you changed.
-- `./cleaner ui` to check the app window, including the dark theme.
+- `./devsweep` to check the report.
+- `./devsweep run` and answer `y` only for the task you changed.
+- `./devsweep ui` to check the app window, including the dark theme.
 
 ## Docs
 
