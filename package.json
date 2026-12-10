@@ -1,0 +1,13 @@
+{
+  "name": "cleaner",
+  "version": "0.1.0",
+  "description": "Free up disk space on a developer's Mac: caches, build products, unused node_modules, git worktrees and Docker leftovers.",
+  "license": "MIT",
+  "author": "Mateus Nava",
+  "keywords": ["macos", "disk", "cleanup", "cache", "node_modules", "docker", "xcode", "cli"],
+  "private": true,
+  "type": "module",
+  "bin": { "cleaner": "cleaner" },
+  "os": ["darwin"],
+  "engines": { "node": ">=20" }
+}

@@ -1,0 +1,53 @@
+#!/usr/bin/env node
+import readline from 'node:readline/promises';
+import { tasks, runTasks, diskInfo } from './tasks.mjs';
+
+const [cmd = 'report', ...flags] = process.argv.slice(2);
+
+const fmt = (kb) => (kb >= 1048576 ? `${(kb / 1048576).toFixed(1)} GB` : `${Math.round(kb / 1024)} MB`);
+const line = (name, text) => console.log(`${name.padEnd(48)} ${text.padStart(12)}`);
+
+if (cmd === 'ui') {
+  (await import('./server.mjs')).start();
+} else if (cmd === 'report' || cmd === 'run') {
+  const yes = flags.includes('--yes');
+  const all = flags.includes('--all');
+  const rl = cmd === 'run' && !yes ? readline.createInterface({ input: process.stdin, output: process.stdout }) : null;
+  const before = (await diskInfo()).free;
+  const chosen = [];
+  let total = 0;
+
+  for (const t of tasks) {
+    const r = await t.scan().catch((e) => ({ size: null, note: e.message }));
+    total += r.size ?? 0;
+    line(t.name, r.size != null ? `${t.estimate ? 'up to ' : ''}${fmt(r.size)}` : r.note ?? '-');
+    if (r.unavailable) console.log(`    ${r.note}; it is started automatically on run`);
+    if (cmd === 'report') {
+      if (t.id === 'stale' || t.id === 'worktrees') for (const i of r.items ?? []) console.log(`    ${fmt(i.size).padStart(8)}  ${i.path}`);
+      continue;
+    }
+    if (yes) { if (t.defaultOn || all) chosen.push(t.id); continue; }
+    if ((await rl.question(`  Run "${t.name}"? [y/N] `)).trim().toLowerCase() === 'y') chosen.push(t.id);
+  }
+  rl?.close();
+
+  if (cmd === 'report') {
+    console.log(`\nEstimated reclaimable: ${fmt(total)}. Run "cleaner run" to clean.`);
+  } else {
+    await runTasks(chosen, {
+      onEvent: (e) => {
+        if (e.type === 'start') console.log(`\n> ${tasks.find((t) => t.id === e.id).name}`);
+        if (e.type === 'log') console.log(`  ${e.line}`);
+        if (e.type === 'error') console.log(`  failed: ${e.message}`);
+      },
+    });
+    console.log(`\nFreed: ${fmt(Math.max(0, (await diskInfo()).free - before))}`);
+  }
+} else {
+  console.log(`cleaner            show what can be freed (changes nothing)
+cleaner run        ask y/n per task, then clean
+cleaner run --yes  clean the default tasks without asking (add --all for every task)
+cleaner ui         open the app window
+
+Env: STALE_DAYS (default 60), PROJECTS_DIR (default ~/Projects)`);
+}
