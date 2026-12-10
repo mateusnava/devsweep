@@ -12,6 +12,13 @@ shows how much each one takes, and removes only what you pick.
 - **No dependencies.** Plain Node.js, no `npm install` needed.
 - **CLI and app window.** Use it in the terminal or in a small local web UI.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/ui-dark.png">
+    <img src="docs/ui-light.png" alt="The Devsweep app window: free disk space at the top, then each cleanup task with its risk level and size" width="600">
+  </picture>
+</p>
+
 > [!WARNING]
 > Devsweep deletes files. Read what each task does before you run it, and keep
 > backups of anything you cannot afford to lose. This software is provided
