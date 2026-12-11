@@ -40,6 +40,9 @@ open /Applications/Devsweep.app
 
 Without `--install`, the app is built in `build/Devsweep.app`.
 
+To update, pull the latest code and run `./scripts/build-app.sh --install`
+again. It quits the running app and replaces it.
+
 The app is signed ad hoc, which is enough to run it on the Mac that built it.
 To share a build with others, sign it with a Developer ID and notarize it.
 
@@ -148,6 +151,7 @@ Sources/DevsweepCore/        the cleanup logic, with no UI
   Tasks.swift                the task list: each task has scan and run
   Stale.swift                finds unused node_modules and Pods
   Worktrees.swift            finds removable git worktrees
+  Pnpm.swift                 finds pnpm stores and the projects that use them
   Docker.swift               Docker and OrbStack
   Shell.swift, Files.swift   running tools, disk space, folder helpers
 Sources/Devsweep/            the menu bar app (SwiftUI)
@@ -156,7 +160,9 @@ Sources/Devsweep/            the menu bar app (SwiftUI)
   Views.swift                the menu window and settings
 Tests/DevsweepCoreTests/     tests for the core library
 Resources/Info.plist         app bundle settings (no Dock icon)
-scripts/build-app.sh         builds Devsweep.app
+Resources/AppIcon.icns       the app icon
+scripts/build-app.sh         builds Devsweep.app (--install copies it to /Applications)
+scripts/make-icon.swift      draws the app icon
 ```
 
 The amount freed is measured from the change in free disk space, so it may
@@ -175,6 +181,19 @@ open Package.swift # open in Xcode
 ```
 
 *Open at login* only works from the app bundle, not from `swift run`.
+
+To change the icon, edit `scripts/make-icon.swift` and rebuild
+`Resources/AppIcon.icns`:
+
+```sh
+swift scripts/make-icon.swift /tmp/icon.png
+mkdir -p /tmp/AppIcon.iconset
+for s in 16 32 128 256 512; do
+  sips -z $s $s /tmp/icon.png --out /tmp/AppIcon.iconset/icon_${s}x${s}.png
+  sips -z $((s*2)) $((s*2)) /tmp/icon.png --out /tmp/AppIcon.iconset/icon_${s}x${s}@2x.png
+done
+iconutil -c icns /tmp/AppIcon.iconset -o Resources/AppIcon.icns
+```
 
 ### Adding a task
 

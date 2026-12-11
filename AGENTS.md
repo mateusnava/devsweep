@@ -11,7 +11,8 @@ Sources/DevsweepCore/   cleanup logic, no UI: each task has scan and run
 Sources/Devsweep/       the menu bar app (AppModel holds the state, Views the UI)
 Tests/DevsweepCoreTests/ tests for the core library
 Resources/Info.plist    app bundle settings (LSUIElement: no Dock icon)
-scripts/build-app.sh    builds build/Devsweep.app
+Resources/AppIcon.icns  the app icon, drawn by scripts/make-icon.swift
+scripts/build-app.sh    builds build/Devsweep.app (--install: /Applications)
 ```
 
 ## Main rules
@@ -68,7 +69,9 @@ scripts/build-app.sh    builds build/Devsweep.app
 
 ## Docs
 
-Update `README.md` whenever a task, setting or behaviour changes.
+Update `README.md` in the same change whenever a task, setting, file,
+script or behaviour changes. Keep its "What it cleans" table and its
+"How it works" file list in step with the code.
 
 ## Commits
 
