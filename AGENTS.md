@@ -1,75 +1,74 @@
 # AGENTS.md
 
-Guidance for AI coding agents and contributors working on Devsweep, a macOS CLI
-and local web UI that frees disk space on a developer's Mac.
+Guidance for AI coding agents and contributors working on Devsweep, a native
+macOS menu bar app (Swift and SwiftUI) that frees disk space on a developer's
+Mac.
 
 ## Project layout
 
 ```text
-devsweep       CLI entry point (report, run, ui)
-tasks.mjs      the cleanup tasks: each one has scan() and run()
-server.mjs     local HTTP server for the UI
-ui/index.html  the app window (plain HTML, CSS and JS)
+Sources/DevsweepCore/   cleanup logic, no UI: each task has scan and run
+Sources/Devsweep/       the menu bar app (AppModel holds the state, Views the UI)
+Tests/DevsweepCoreTests/ tests for the core library
+Resources/Info.plist    app bundle settings (LSUIElement: no Dock icon)
+scripts/build-app.sh    builds build/Devsweep.app
 ```
 
 ## Main rules
 
 ### Safety first
 
-- Never delete anything during a scan. `scan()` only measures. Deleting happens
-  only in `run()`.
-- `devsweep` with no arguments must stay read-only.
+- Never delete anything during a scan. `scan` only measures. Deleting happens
+  only in `run`.
+- Opening the menu must stay read-only.
 - A task that can remove something that cannot be downloaded or rebuilt must
-  have `risk: 'caution'` or `risk: 'danger'` and `defaultOn: false`.
-- Only caches and build products may be `risk: 'safe'` with `defaultOn: true`.
+  have `risk: .caution` or `.danger` and `defaultOn: false`. The app asks for
+  confirmation before it runs them.
+- Only caches and build products may be `.safe` with `defaultOn: true`.
 - Prefer the tool's own cleanup command (`brew cleanup`, `pnpm store prune`,
   `docker ... prune`) over removing its files by hand.
-- Empty cache folders (`rmContents`), do not remove the folder itself.
+- Empty cache folders (`FS.emptyDir`), do not remove the folder itself.
 - Never use `--force` with `git worktree remove`. Keep the existing checks:
   no changes, no ignored `.env` files, commit on a branch.
-- In `run()`, check the targets again before deleting. Do not trust paths sent
-  by the UI without validating them against a fresh scan.
-- Stop only what Devsweep started (for example OrbStack, see `cleanup()`).
+- In `run`, check the targets again before deleting. Do not trust paths from
+  an older scan without validating them against a fresh one.
+- Stop only what Devsweep started (for example OrbStack, see `Docker`).
 
 ### Code
 
-- No dependencies. Use only Node.js built-ins (Node 20+, ES modules).
-- Run external tools with `execFile` (the `sh` helper), never through a shell
-  string, so paths cannot inject commands.
-- Skip a task quietly when its tool is not installed (check with `has()`).
-- Sizes are in KB everywhere (`size`, `freed`, `items[].size`).
+- No dependencies. Use only Apple frameworks. Minimum macOS 13.
+- Keep the cleanup logic in `DevsweepCore`, with no SwiftUI or AppKit, so it
+  can be tested.
+- Run external tools with `Shell.run` or `Shell.check` (arguments as an array),
+  never through a shell string, so paths cannot inject commands.
+- Skip a task quietly when its tool is not installed (check with `Shell.has`).
+- Sizes are in bytes everywhere (`size`, `freed`, `ScanItem.size`).
+- UI state changes happen on the main actor (`AppModel`). Long work runs in
+  the task closures, off the main actor.
 - Keep code comments short: one or two lines that give the reason.
-
-### UI server
-
-- Listen on `127.0.0.1` only.
-- Keep the `Host` header check and the per-start token on every API call.
-- Escape every value shown in the UI with `esc()`.
 
 ### Language and text
 
-- Everything is in English: code, comments, UI text, CLI output and docs.
+- Everything is in English: code, comments, UI text and docs.
 - Write short, plain sentences. Describe what a task removes and how it comes
   back.
 
 ## Adding a task
 
-1. Add an object to the `tasks` array in `tasks.mjs` with `id`, `name`,
-   `description`, `risk`, `defaultOn`, `scan` and `run`. For a plain cache
-   folder, use `dirTask(id, name, description, [paths])`.
+1. Add a `CleanupTask` to `Catalog.tasks` in `Sources/DevsweepCore/Tasks.swift`.
+   For a plain cache folder, use `dirTask(id, name, description, [paths])`.
 2. Add a row to the "What it cleans" table in `README.md`.
-3. Test with `./devsweep` (report only) before running it for real.
+3. Open the menu (which only measures) to check the size before running it.
 
 ## Testing changes
 
-- `./devsweep` to check the report.
-- `./devsweep run` and answer `y` only for the task you changed.
-- `./devsweep ui` to check the app window, including the dark theme.
+- `swift test` for the core library.
+- `swift run` to try the app, including the dark appearance.
+- `./scripts/build-app.sh` to check the app bundle builds.
 
 ## Docs
 
-Update `README.md` whenever a task, command, flag or environment variable
-changes.
+Update `README.md` whenever a task, setting or behaviour changes.
 
 ## Commits
 

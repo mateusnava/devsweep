@@ -1,23 +1,18 @@
 # Devsweep
 
-Free up disk space on a developer's Mac. Devsweep finds package manager caches,
-build products, unused `node_modules`, old git worktrees and Docker leftovers,
-shows how much each one takes, and removes only what you pick.
+A macOS menu bar app that frees up disk space on a developer's Mac. Devsweep
+finds package manager caches, build products, unused `node_modules`, old git
+worktrees and Docker leftovers, shows how much each one takes, and removes only
+what you pick.
 
-- **Safe by default.** Running `devsweep` with no arguments only measures. Nothing
-  is deleted until you run `devsweep run` or press **Clean selected**.
+- **Lives in the menu bar.** It shows your free disk space next to the clock.
+  Click it to see what can be cleaned.
+- **Safe by default.** Opening the menu only measures. Nothing is deleted until
+  you press **Clean selected**.
 - **Every task has a risk level.** Caches are marked *Safe*. Anything that is not
-  just a cache is marked *Caution* or *Can lose data* and is never selected by
-  default.
-- **No dependencies.** Plain Node.js, no `npm install` needed.
-- **CLI and app window.** Use it in the terminal or in a small local web UI.
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/ui-dark.png">
-    <img src="docs/ui-light.png" alt="The Devsweep app window: free disk space at the top, then each cleanup task with its risk level and size" width="600">
-  </picture>
-</p>
+  just a cache is marked *Caution* or *Can lose data*, is never selected by
+  default, and asks for confirmation before it runs.
+- **Native and dependency-free.** Swift and SwiftUI, no Node.js or other runtime.
 
 > [!WARNING]
 > Devsweep deletes files. Read what each task does before you run it, and keep
@@ -26,66 +21,60 @@ shows how much each one takes, and removes only what you pick.
 
 ## Requirements
 
-- macOS (it reads disk usage from `/System/Volumes/Data` and uses macOS tools)
-- Node.js 20 or newer
+- macOS 13 Ventura or newer
+- Xcode 15 or newer (or its command line tools) to build it
 
 Optional: each task skips itself when its tool is not installed.
 
-- [Homebrew](https://brew.sh), [pnpm](https://pnpm.io), Xcode command line tools
+- [Homebrew](https://brew.sh), [pnpm](https://pnpm.io), Xcode
 - Docker, or [OrbStack](https://orbstack.dev) (Devsweep can start and stop it for you)
-- Google Chrome, to open the UI as an app window (otherwise your default
-  browser is used)
 
 ## Install
 
 ```sh
 git clone https://github.com/mateusnava/devsweep.git
 cd devsweep
-npm link        # adds the `devsweep` command to your PATH
+./scripts/build-app.sh --install   # builds Devsweep.app and copies it to /Applications
+open /Applications/Devsweep.app
 ```
 
-You can also run it without linking: `node devsweep` from the project folder.
+Without `--install`, the app is built in `build/Devsweep.app`.
 
-To uninstall, run `npm unlink -g devsweep` and delete the folder.
+The app is signed ad hoc, which is enough to run it on the Mac that built it.
+To share a build with others, sign it with a Developer ID and notarize it.
+
+To uninstall, quit Devsweep from its menu and delete `/Applications/Devsweep.app`.
 
 ## Usage
 
-```sh
-devsweep                  # report: show what can be freed, change nothing
-devsweep run              # ask y/n for each task, then clean
-devsweep run --yes        # clean the default (safe) tasks without asking
-devsweep run --yes --all  # clean every task without asking, risky ones included
-devsweep ui               # open the app window
-```
+Click the drive icon in the menu bar. Devsweep measures every task and shows:
 
-Example report:
+- your free disk space,
+- each task with its risk level and size,
+- a checkbox per task, and the total you will free,
+- **Choose N items** for *Unused project dependencies* and *Git worktrees*, to
+  pick single folders,
+- the progress and logs of each task while it runs.
 
-```text
-Yarn cache                                             2.3 GB
-npm cache                                              812 MB
-pnpm store                                             1.1 GB
-Xcode DerivedData                                      9.4 GB
-...
-Estimated reclaimable: 18.6 GB. Run "devsweep run" to clean.
-```
+Results are kept for 10 minutes. Use **Scan again** in the gear menu to measure
+right away.
 
-> [!CAUTION]
-> `--all` includes **Unused Docker volumes**, which can hold database data that
-> cannot be recovered. Prefer the interactive `devsweep run` or the UI when you
-> want more than the default tasks.
+### Settings
 
-### App window
+Open the gear menu, then **Settings…**:
 
-`devsweep ui` starts a local server and opens a window where you can:
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Projects folder | `~/Projects` | Folder searched for unused dependencies and git worktrees |
+| Unused after | 60 days | Days without changes before a project counts as unused |
+| Show free space in the menu bar | On | Shows the free space next to the icon |
+| Open at login | Off | Starts Devsweep when you log in |
 
-- see free disk space,
-- check or uncheck each task and see the total you will free,
-- pick single folders for the *Unused project dependencies* and *Git worktrees*
-  tasks,
-- follow the progress and logs of each task.
+### Full Disk Access
 
-Risky tasks ask for confirmation before they run. Press `Ctrl+C` in the
-terminal to quit.
+macOS protects the Trash. To measure and empty it, allow Devsweep in
+**System Settings → Privacy & Security → Full Disk Access** (the **Allow
+access** button opens that page), then reopen Devsweep.
 
 ## What it cleans
 
@@ -93,13 +82,14 @@ terminal to quit.
 | --- | --- | --- | --- |
 | Yarn cache | Safe | On | `~/Library/Caches/Yarn` and `~/.yarn/berry/cache` |
 | npm cache | Safe | On | `~/.npm/_cacache` |
-| pnpm store | Safe | On | Packages no project uses, in the current and old store versions (`~/Library/pnpm/store`) |
+| pnpm store | Safe | On | Packages no project references, in the current store (`pnpm store prune`) |
 | Xcode DerivedData | Safe | On | `~/Library/Developer/Xcode/DerivedData` |
 | Unavailable iOS simulators | Safe | On | Simulators left by old Xcode versions (`xcrun simctl delete unavailable`) |
 | Homebrew downloads | Safe | On | Old downloads and versions (`brew cleanup -s`) |
 | App caches | Safe | On | VS Code updater leftovers, Spotify and Google caches |
-| Trash | Safe | On | `~/.Trash` (your terminal needs Full Disk Access to read it) |
+| Trash | Safe | On | `~/.Trash` (needs Full Disk Access) |
 | Docker build cache and stopped containers | Safe | On | `docker container prune` and `docker builder prune -a` |
+| Old pnpm stores | Caution | Off | Store versions of older pnpm releases (`~/Library/pnpm/store/vN`) that no project in the projects folder uses |
 | Unused project dependencies | Caution | Off | `node_modules` and `Pods` of projects you have not touched for a while |
 | Git worktrees | Caution | Off | Extra worktrees with no uncommitted work |
 | Unused Docker images | Caution | Off | `docker image prune -a` |
@@ -110,8 +100,9 @@ install or build.
 
 ### How "unused project dependencies" is decided
 
-Devsweep looks for `node_modules` and `Pods` folders up to 5 levels deep in
-`PROJECTS_DIR`. A project counts as unused when, in the last `STALE_DAYS` days:
+Devsweep looks for `node_modules` and `Pods` folders up to 5 levels deep in the
+projects folder. A project counts as unused when, in the last *Unused after*
+days:
 
 - its `package.json`, `Podfile` and lock files were not changed, and
 - no source file (`.js`, `.jsx`, `.mjs`, `.ts`, `.tsx`, `.swift`) up to 2 levels
@@ -119,10 +110,18 @@ Devsweep looks for `node_modules` and `Pods` folders up to 5 levels deep in
 
 Run `npm install`, `pnpm install`, `pod install` (or similar) to get them back.
 
+### pnpm
+
+On APFS, pnpm clones store files into `node_modules` instead of hardlinking
+them, so the number of links does not show whether a file is still used.
+Devsweep leaves the current store to `pnpm store prune`, which is why its size
+is unknown until it runs. An old store version is offered only when no
+`node_modules/.modules.yaml` in the projects folder points to it.
+
 ### How "git worktrees" is decided
 
-Devsweep checks every git repository in `PROJECTS_DIR` and removes an extra
-worktree only when all of these are true:
+Devsweep checks every git repository in the projects folder and removes an
+extra worktree only when all of these are true:
 
 - it is not locked and its folder still exists,
 - `git status` shows no changed or untracked files,
@@ -136,51 +135,61 @@ worktree entries are pruned afterwards. Branches and commits are kept.
 ### Docker
 
 The Docker tasks need a running Docker engine. If it is stopped and OrbStack is
-installed, the UI offers **Start & measure**, and `devsweep run` starts OrbStack
-on its own. Devsweep stops OrbStack again when it is done, but only if Devsweep
-started it.
-
-## Configuration
-
-| Variable | Default | Used by |
-| --- | --- | --- |
-| `PROJECTS_DIR` | `~/Projects` | Folder scanned for unused dependencies and git worktrees |
-| `STALE_DAYS` | `60` | Days without changes before a project counts as unused |
-
-```sh
-PROJECTS_DIR=~/code STALE_DAYS=90 devsweep
-```
+installed, Devsweep offers **Start & measure**, and starts OrbStack on its own
+when a Docker task runs. Devsweep stops OrbStack again when the cleanup is done,
+10 minutes after a measure with no cleanup, or when you quit, but only if
+Devsweep started it.
 
 ## How it works
 
 ```text
-devsweep       CLI entry point (report, run, ui)
-tasks.mjs      the cleanup tasks: each one has scan() and run()
-server.mjs     local HTTP server for the UI
-ui/index.html  the app window (plain HTML, CSS and JS)
+Package.swift                Swift package: the app, its core library and tests
+Sources/DevsweepCore/        the cleanup logic, with no UI
+  Tasks.swift                the task list: each task has scan and run
+  Stale.swift                finds unused node_modules and Pods
+  Worktrees.swift            finds removable git worktrees
+  Docker.swift               Docker and OrbStack
+  Shell.swift, Files.swift   running tools, disk space, folder helpers
+Sources/Devsweep/            the menu bar app (SwiftUI)
+  DevsweepApp.swift          app entry point and menu bar item
+  AppModel.swift             scan and cleanup state
+  Views.swift                the menu window and settings
+Tests/DevsweepCoreTests/     tests for the core library
+Resources/Info.plist         app bundle settings (no Dock icon)
+scripts/build-app.sh         builds Devsweep.app
 ```
 
 The amount freed is measured from the change in free disk space, so it may
 differ a little from the estimate.
 
-The UI server listens on `127.0.0.1` on a random port. It only answers requests
-whose `Host` header matches that address, and every API call needs a random
-token created at startup. This stops other websites from calling the local API.
+Apps opened from Finder get a minimal `PATH`, so Devsweep reads the `PATH` of
+your login shell once at start and adds the Homebrew and OrbStack folders to it.
+
+### Development
+
+```sh
+swift build        # build
+swift test         # run the tests
+swift run          # run the app from the terminal (no app bundle needed)
+open Package.swift # open in Xcode
+```
+
+*Open at login* only works from the app bundle, not from `swift run`.
 
 ### Adding a task
 
-Add an object to the `tasks` array in `tasks.mjs`:
+Add a `CleanupTask` to `Catalog.tasks` in `Sources/DevsweepCore/Tasks.swift`:
 
-```js
-{
-  id: 'my-cache',              // unique, used by the API
-  name: 'My tool cache',       // shown in the CLI and UI
-  description: 'What it is and how it comes back.',
-  risk: 'safe',                // 'safe' | 'caution' | 'danger'
-  defaultOn: true,             // selected by default and run by --yes
-  scan: async () => ({ size }),          // size in KB, or { size: null, note }
-  run: async ({ log }) => { /* ... */ }, // call log('text') to show progress
-}
+```swift
+CleanupTask(
+    id: "my-cache",                 // unique
+    name: "My tool cache",          // shown in the app
+    description: "What it is and how it comes back.",
+    risk: .safe,                    // .safe | .caution | .danger
+    defaultOn: true,                // selected by default
+    scan: { _ in ScanResult(size: bytes) },   // measure only, never delete
+    run: { ctx in await ctx.log("…") }        // delete here, log progress
+)
 ```
 
 For a plain folder whose contents can be removed, use the helper:
@@ -192,8 +201,9 @@ Issues and pull requests are welcome. Please:
 
 - keep it dependency-free,
 - keep new tasks conservative: if a task can delete something that cannot be
-  downloaded or rebuilt, mark it `caution` or `danger` and set `defaultOn: false`,
-- test with `devsweep` (report only) before running a new task for real.
+  downloaded or rebuilt, mark it `.caution` or `.danger` and set
+  `defaultOn: false`,
+- open the menu (which only measures) before running a new task for real.
 
 ## License
 
