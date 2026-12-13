@@ -17,6 +17,9 @@ enum Format {
 /// Holds the tasks, their scan results and the cleanup state for the menu bar window.
 @MainActor
 final class AppModel: ObservableObject {
+    // Shared by the menu bar window and the window shown on reopen
+    static let shared = AppModel()
+
     enum Status { case scanning, ready, queued, running, done }
 
     struct Row {

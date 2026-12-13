@@ -59,6 +59,10 @@ Click the drive icon in the menu bar. Devsweep measures every task and shows:
   pick single folders,
 - the progress and logs of each task while it runs.
 
+If the menu bar is full, macOS hides the icon behind the notch. Open
+Devsweep again (from Applications or Spotlight) to show the same view in a
+window.
+
 Results are kept for 10 minutes. Use **Scan again** in the gear menu to measure
 right away.
 
